@@ -40,6 +40,9 @@ yarn-error.log*
 *.db-wal
 *.db-shm
 
+# local image uploads (fallback when BLOB_READ_WRITE_TOKEN is unset)
+/public/uploads/
+
 # vercel
 .vercel
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loginAction } from "@/app/admin/actions";
+import BrandLogo from "@/components/BrandLogo";
 import { isAdminSession } from "@/lib/adminAuth";
 
 const INPUT_CLASS =
@@ -21,9 +22,9 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 pb-10 pt-24 sm:pb-16 sm:pt-36">
       <div className="border border-neutral-800 bg-neutral-950 p-8">
-        <p className="text-center text-xs font-medium uppercase tracking-[0.4em] text-neutral-500">
-          ARTERNATIVE
-        </p>
+        <div className="flex justify-center">
+          <BrandLogo variant="whiteWordmark" className="h-6 w-auto" />
+        </div>
         <h1 className="mt-3 text-center text-2xl font-semibold tracking-tight text-white">
           Admin Girişi
         </h1>

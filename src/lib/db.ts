@@ -71,6 +71,55 @@ async function initSchema(): Promise<void> {
   await db.execute(
     "create index if not exists product_variants_product_idx on product_variants (product_id)",
   );
+
+  // Müşteriler (email/şifre + Google OAuth)
+  await db.execute(`
+    create table if not exists customers (
+      id text primary key,
+      email text not null,
+      password_hash text,
+      full_name text,
+      google_id text,
+      avatar_url text,
+      created_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "create unique index if not exists customers_email_idx on customers (email)",
+  );
+  await db.execute(
+    "create index if not exists customers_google_idx on customers (google_id)",
+  );
+
+  // Müşteri favorileri (customer + product başına tek kayıt)
+  await db.execute(`
+    create table if not exists customer_favorites (
+      id text primary key,
+      customer_id text not null references customers (id) on delete cascade,
+      product_id text not null,
+      created_at text not null default (datetime('now')),
+      unique (customer_id, product_id)
+    )
+  `);
+  await db.execute(
+    "create index if not exists customer_favorites_customer_idx on customer_favorites (customer_id)",
+  );
+
+  // Müşteri sepeti (kalıcı). variant_id yoksa boş string (unique çalışsın diye).
+  await db.execute(`
+    create table if not exists customer_cart_items (
+      id text primary key,
+      customer_id text not null references customers (id) on delete cascade,
+      product_id text not null,
+      variant_id text not null default '',
+      quantity integer not null default 1,
+      created_at text not null default (datetime('now')),
+      unique (customer_id, product_id, variant_id)
+    )
+  `);
+  await db.execute(
+    "create index if not exists customer_cart_customer_idx on customer_cart_items (customer_id)",
+  );
 }
 
 /**

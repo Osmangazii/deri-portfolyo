@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import MobileMenu from "@/components/MobileMenu";
+import BrandLogo from "@/components/BrandLogo";
 import { useCart } from "@/context/CartContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import { useStore } from "@/context/StoreContext";
 import type { Currency, Language } from "@/context/StoreContext";
 
@@ -41,8 +43,6 @@ const LANGUAGE_OPTIONS: { value: Language; label: string }[] = [
   { value: "EN", label: "EN" },
 ];
 
-const WISHLIST_COUNT = 2;
-
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -53,6 +53,7 @@ export default function Header() {
   // Ana sayfada en üstte gizli, scroll'da görünür; diğer tüm sayfalarda her zaman görünür
   const showHeader = !isHomepage || isScrolled;
   const { totalItemCount, toggleCart } = useCart();
+  const { favoriteIds } = useFavorites();
   const { currency, language, setCurrency, setLanguage } = useStore();
 
   // Aktif cinsiyet: cinsiyet rotasından (/kadin vb.) veya ?gender= parametresinden
@@ -200,12 +201,27 @@ export default function Header() {
               className="w-24 bg-transparent text-sm text-white outline-none placeholder:text-neutral-500"
             />
           </div>
-          <IconButton label="Hesabım" className="hidden md:block">
+          <Link
+            href="/hesabim"
+            aria-label="Hesabım"
+            title="Hesabım"
+            className="hidden shrink-0 text-neutral-200 transition-colors hover:text-white md:block"
+          >
             <UserIcon className="h-5 w-5" />
-          </IconButton>
-          <IconButton label="Wishlist" badgeCount={WISHLIST_COUNT}>
+          </Link>
+          <Link
+            href="/hesabim?tab=favorites"
+            aria-label="Favorilerim"
+            title="Favorilerim"
+            className="relative shrink-0 text-neutral-200 transition-colors hover:text-white"
+          >
             <HeartIcon className="h-5 w-5" />
-          </IconButton>
+            {favoriteIds.size > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold leading-none text-black">
+                {favoriteIds.size}
+              </span>
+            )}
+          </Link>
           <IconButton label="Sepetim" badgeCount={totalItemCount} onClick={toggleCart}>
             <BagIcon className="h-5 w-5" />
           </IconButton>
@@ -236,10 +252,16 @@ export default function Header() {
 
 function Logo({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`whitespace-nowrap ${className}`}>
-      <span className="text-lg font-semibold uppercase tracking-[0.3em] text-white sm:text-xl sm:tracking-[0.35em]">
-        LOGO
-      </span>
+    <Link
+      href="/"
+      aria-label="Arternative ana sayfa"
+      className={`inline-flex items-center ${className}`}
+    >
+      <BrandLogo
+        variant="whiteWordmark"
+        className="h-7 w-auto sm:h-8"
+        priority
+      />
     </Link>
   );
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import HeroCta from "@/components/HeroCta";
 import ProductCard from "@/components/ProductCard";
 import { getProducts } from "@/services/productService";
@@ -39,9 +40,11 @@ export default async function Home() {
           <p className="text-sm font-light uppercase tracking-[0.35em] text-neutral-400">
             YENİ SEZON — 2026
           </p>
-          <h1 className="mt-4 text-8xl font-extrabold leading-none tracking-tight text-white md:text-[12rem]">
-            LOGO
-          </h1>
+          <BrandLogo
+            variant="whiteWordmark"
+            className="mt-4 h-20 w-auto md:h-36"
+            priority
+          />
           <p className="mb-10 mt-6 max-w-lg text-base leading-relaxed text-neutral-200">
             Elde dikilen çanta, cüzdan ve aksesuarlar. Her parça, yıllar içinde
             size eşlik eden gerçek deriden üretilir.

@@ -245,6 +245,24 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   );
 }
 
+/** Verilen id'lerdeki ürünleri (varyantlarıyla) getirir. Sepet/favori yeniden kurulumu için. */
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+  try {
+    await ensureSchema();
+    const placeholders = ids.map(() => "?").join(", ");
+    const result = await db.execute({
+      sql: `select * from products where id in (${placeholders})`,
+      args: ids,
+    });
+    return attachVariants(asRows(result.rows).map(mapRow));
+  } catch {
+    return [];
+  }
+}
+
 // ------------------------------------------------------------
 // Admin: ürün yönetimi (yalnızca sunucuda; server action'lar üzerinden çağrılır)
 // ------------------------------------------------------------

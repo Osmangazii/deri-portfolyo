@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 
 type FooterLink = {
   label: string;
@@ -33,9 +34,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
           {/* Sütun 1: Marka */}
           <div>
-            <span className="text-xl font-semibold uppercase tracking-[0.35em] text-white">
-              LOGO
-            </span>
+            <BrandLogo variant="whiteWordmark" className="h-7 w-auto" />
             <p className="mt-4 text-sm leading-relaxed">
               Elde dikilen hakiki deri ürünler. Her parça, zamanla güzelleşen
               bir hikaye taşır.
@@ -120,7 +119,7 @@ export default function Footer() {
         {/* Alt bar */}
         <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 md:flex-row">
           <p className="text-xs text-neutral-500">
-            © 2026 LOGO. Tüm hakları saklıdır.
+            © 2026 Arternative. Tüm hakları saklıdır.
           </p>
           <div className="flex items-center gap-3">
             {PAYMENT_BADGES.map((badge) => (

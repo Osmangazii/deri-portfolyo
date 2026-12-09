@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import AddToCartButton from "@/components/AddToCartButton";
 import type { CartVariant } from "@/context/CartContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import { useStore } from "@/context/StoreContext";
 import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant, VariantType } from "@/types/product";
@@ -43,6 +44,8 @@ function uniqueSizes(variants: ProductVariant[]): string[] {
 
 export default function ProductOptions({ product }: { product: Product }) {
   const { formatPrice, t } = useStore();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const wishlisted = isFavorite(product.id);
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
 
   // Ürünün varyant ekseni: ilk varyanttan türetilir (admin ürün başına tek tip belirler)
@@ -223,11 +226,17 @@ export default function ProductOptions({ product }: { product: Product }) {
         />
         <button
           type="button"
-          aria-label="Favorilere ekle"
-          title="Favorilere ekle"
-          className="flex w-14 cursor-pointer items-center justify-center border border-neutral-700 text-neutral-300 transition-colors hover:border-white hover:text-white"
+          aria-label={wishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
+          aria-pressed={wishlisted}
+          title={wishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
+          onClick={() => void toggleFavorite(product.id)}
+          className={`flex w-14 cursor-pointer items-center justify-center border transition-colors ${
+            wishlisted
+              ? "border-[#C6213A] text-[#C6213A]"
+              : "border-neutral-700 text-neutral-300 hover:border-white hover:text-white"
+          }`}
         >
-          <HeartIcon className="h-5 w-5" />
+          <HeartIcon className={`h-5 w-5 ${wishlisted ? "fill-current" : ""}`} />
         </button>
       </div>
     </div>

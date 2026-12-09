@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import type { MouseEvent } from "react";
 import { useCart } from "@/context/CartContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import type { Product } from "@/types/product";
 
 type QuickActionsProps = {
@@ -10,8 +10,9 @@ type QuickActionsProps = {
 };
 
 export default function QuickActions({ product }: QuickActionsProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
   const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const isWishlisted = isFavorite(product.id);
 
   // Butonlar görsel üzerinde Link dışında olsa da nav tetiklenmesin diye çifte güvence
   const stop = (e: MouseEvent<HTMLButtonElement>) => {
@@ -25,7 +26,7 @@ export default function QuickActions({ product }: QuickActionsProps) {
         label={isWishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
         onClick={(e) => {
           stop(e);
-          setIsWishlisted((v) => !v);
+          void toggleFavorite(product.id);
         }}
       >
         <HeartIcon

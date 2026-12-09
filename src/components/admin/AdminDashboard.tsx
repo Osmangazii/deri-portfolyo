@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useStore } from "@/context/StoreContext";
 import { getDiscountedPrice } from "@/lib/pricing";
+import { uploadImageFile } from "@/lib/uploadImage";
 import {
   createProductAction,
   fetchProductsAction,
@@ -504,6 +505,38 @@ function PriceCell({
   );
 }
 
+/** Küçük önizlemelerdeki taşı/kaldır düğmeleri. */
+function ImageControl({
+  label,
+  onClick,
+  disabled = false,
+  danger = false,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex h-5 w-5 items-center justify-center text-[10px] leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+        danger
+          ? "text-red-300 hover:text-red-200"
+          : "text-neutral-200 hover:text-white"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 /**
  * Admin tablosundaki küçük ürün görseli. Görsel yoksa, kırıksa veya
  * yüklenemezse (onError) sessizce bir placeholder gösterir — uncaught hata yok.
@@ -550,7 +583,13 @@ function AddProductModal({
     in_stock: true,
   });
   const [slugTouched, setSlugTouched] = useState(false);
-  const [imageUrls, setImageUrls] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [urlInput, setUrlInput] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [variantType, setVariantType] = useState<VariantType>("none");
   const [variantDrafts, setVariantDrafts] = useState<VariantDraft[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
@@ -564,6 +603,58 @@ function AddProductModal({
     }));
   };
 
+  const handleFiles = async (files: File[]) => {
+    if (files.length === 0) {
+      return;
+    }
+    setUploadError(null);
+    setIsUploading(true);
+    setUploadProgress(0);
+    const uploaded: string[] = [];
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        const url = await uploadImageFile(files[index], (ratio) => {
+          setUploadProgress((index + ratio) / files.length);
+        });
+        uploaded.push(url);
+      }
+      setImages((prev) => [...prev, ...uploaded]);
+    } catch (err) {
+      if (uploaded.length > 0) {
+        setImages((prev) => [...prev, ...uploaded]);
+      }
+      setUploadError(err instanceof Error ? err.message : "Yükleme başarısız.");
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const moveImage = (index: number, direction: -1 | 1) => {
+    setImages((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) {
+        return prev;
+      }
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
+  const removeImage = (index: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const addUrl = () => {
+    const url = urlInput.trim();
+    if (!url) {
+      return;
+    }
+    setImages((prev) => [...prev, url]);
+    setUrlInput("");
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const price = Number(form.price);
@@ -574,12 +665,6 @@ function AddProductModal({
     setFormError(null);
     setIsSubmitting(true);
     try {
-      // Görseller URL olarak girilir — harici bucket bağımlılığı yok.
-      const images = imageUrls
-        .split(/[\n,]+/)
-        .map((url) => url.trim())
-        .filter(Boolean);
-
       const product = await createProductAction({
         title: form.title.trim(),
         slug: form.slug.trim(),
@@ -595,7 +680,8 @@ function AddProductModal({
             : draftsToInput(variantDrafts, variantType),
       });
 
-      setImageUrls("");
+      setImages([]);
+      setUrlInput("");
       setVariantType("none");
       setVariantDrafts([]);
       onAdded(product);
@@ -749,18 +835,148 @@ function AddProductModal({
 
           <div>
             <label className="mb-1.5 block text-[0.65rem] uppercase tracking-[0.2em] text-neutral-500">
-              {"Görsel URL'leri"}
+              Görseller
             </label>
-            <textarea
-              value={imageUrls}
-              onChange={(e) => setImageUrls(e.target.value)}
-              rows={3}
-              className={INPUT_CLASS}
-              placeholder={"/images/products/yeni-urun.avif\nhttps://ornek.com/gorsel.jpg"}
-            />
+
+            {/* Sürükle-bırak / tıklayarak seç */}
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Görsel yükle"
+              onClick={() => fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                void handleFiles(Array.from(e.dataTransfer.files));
+              }}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed px-4 py-8 text-center transition-colors ${
+                isDragging
+                  ? "border-white bg-white/5"
+                  : "border-neutral-800 bg-neutral-950 hover:border-neutral-600"
+              }`}
+            >
+              <span className="text-xs uppercase tracking-[0.15em] text-neutral-300">
+                {isUploading
+                  ? "Yükleniyor…"
+                  : "Görselleri sürükleyin veya tıklayın"}
+              </span>
+              <span className="text-[0.65rem] text-neutral-600">
+                JPEG, PNG, WebP, AVIF • birden fazla dosya • maks. 5MB
+              </span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  void handleFiles(Array.from(e.target.files ?? []));
+                  e.target.value = "";
+                }}
+              />
+            </div>
+
+            {isUploading && (
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-800">
+                <div
+                  className="h-full rounded-full bg-white transition-all duration-200"
+                  style={{ width: `${Math.round(uploadProgress * 100)}%` }}
+                />
+              </div>
+            )}
+
+            {uploadError && (
+              <p className="mt-2 border border-red-900 bg-red-950/40 px-3 py-2 text-xs text-red-400">
+                {uploadError}
+              </p>
+            )}
+
+            {/* Önizlemeler + sıralama / kaldırma */}
+            {images.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {images.map((url, index) => (
+                  <div
+                    key={`${url}-${index}`}
+                    className="relative aspect-square overflow-hidden border border-neutral-800 bg-neutral-900"
+                  >
+                    <Image
+                      src={url}
+                      alt={`Görsel ${index + 1}`}
+                      fill
+                      sizes="120px"
+                      className="object-cover"
+                    />
+                    {index === 0 && (
+                      <span className="absolute left-1 top-1 bg-white px-1.5 py-0.5 text-[0.5rem] font-semibold uppercase tracking-wider text-black">
+                        Ana
+                      </span>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/70 px-1 py-1">
+                      <div className="flex items-center gap-1">
+                        <ImageControl
+                          label="Sola taşı"
+                          disabled={index === 0}
+                          onClick={() => moveImage(index, -1)}
+                        >
+                          ←
+                        </ImageControl>
+                        <ImageControl
+                          label="Sağa taşı"
+                          disabled={index === images.length - 1}
+                          onClick={() => moveImage(index, 1)}
+                        >
+                          →
+                        </ImageControl>
+                      </div>
+                      <ImageControl
+                        label={`Görsel ${index + 1} kaldır`}
+                        onClick={() => removeImage(index)}
+                        danger
+                      >
+                        ×
+                      </ImageControl>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Opsiyonel URL ile ekleme (fallback) */}
+            <div className="mt-3 flex gap-2">
+              <input
+                type="text"
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addUrl();
+                  }
+                }}
+                className={INPUT_CLASS}
+                placeholder="veya görsel URL'i yapıştırın"
+              />
+              <button
+                type="button"
+                onClick={addUrl}
+                className="shrink-0 cursor-pointer border border-neutral-800 px-4 text-xs font-semibold uppercase tracking-[0.15em] text-neutral-300 transition-colors hover:border-white hover:text-white"
+              >
+                Ekle
+              </button>
+            </div>
             <p className="mt-1 text-[0.65rem] text-neutral-600">
-              Her satıra veya virgülle bir görsel adresi girin. İlk URL ana görsel
-              olur.
+              İlk görsel ana görseldir. Sıralamayı oklarla değiştirebilirsiniz.
             </p>
           </div>
 
