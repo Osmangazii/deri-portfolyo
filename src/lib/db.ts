@@ -137,6 +137,20 @@ async function initSchema(): Promise<void> {
   await db.execute(
     "insert or ignore into site_hero (id, image_url, alt_text) values ('default', '', null)",
   );
+
+  // Kategoriler + Footer ortak arka plan görseli ayarı (tek satır: id = 'default').
+  await db.execute(`
+    create table if not exists site_background (
+      id text primary key,
+      enabled integer not null default 0,
+      image_url text not null default '',
+      opacity real not null default 65 check (opacity >= 0 and opacity <= 100),
+      updated_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "insert or ignore into site_background (id, enabled, image_url, opacity) values ('default', 0, '', 65)",
+  );
 }
 
 /**

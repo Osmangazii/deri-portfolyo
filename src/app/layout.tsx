@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import CartDrawer from "@/components/CartDrawer";
-import Footer from "@/components/Footer";
+import FooterBand from "@/components/FooterBand";
 import Header from "@/components/Header";
 import WelcomePopup from "@/components/WelcomePopup";
 import { CartProvider } from "@/context/CartContext";
 import { CustomerProvider } from "@/context/CustomerContext";
 import { StoreProvider } from "@/context/StoreContext";
 import { getSitePopup } from "@/services/popupService";
+import { getSiteBackground } from "@/services/siteBackgroundService";
 import { EMPTY_POPUP } from "@/types/popup";
+import { EMPTY_SITE_BACKGROUND } from "@/types/siteBackground";
 import "./globals.css";
 
 const brandFont = localFont({
@@ -38,6 +40,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     popup = EMPTY_POPUP;
   }
 
+  // Kategoriler + Footer ortak arka planı: DB hatasında mat koyu yedek zemin.
+  let background = EMPTY_SITE_BACKGROUND;
+  try {
+    background = await getSiteBackground();
+  } catch {
+    background = EMPTY_SITE_BACKGROUND;
+  }
+
   return (
     <html lang="en" className="h-full antialiased">
       <body className={`min-h-full flex flex-col ${brandFont.variable}`}>
@@ -48,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <Header />
               </Suspense>
               {children}
-              <Footer />
+              <FooterBand background={background} />
               <CartDrawer />
               <WelcomePopup popup={popup} />
             </CartProvider>

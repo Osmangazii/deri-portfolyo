@@ -29,7 +29,7 @@ const PAYMENT_BADGES = ["VISA", "MASTERCARD", "TROY"];
 
 export default function Footer() {
   return (
-    <footer className="bg-black px-6 py-16 text-neutral-400 md:px-12">
+    <footer className="px-6 py-16 text-neutral-400 md:px-12">
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
           {/* Sütun 1: Marka */}
@@ -117,7 +117,7 @@ export default function Footer() {
         </div>
 
         {/* Alt bar */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 md:flex-row">
+        <div className="mt-16 flex flex-col items-center justify-between gap-6 md:flex-row">
           <p className="text-xs text-neutral-500">
             © 2026 Arternative. Tüm hakları saklıdır.
           </p>

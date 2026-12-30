@@ -15,6 +15,11 @@ import {
   saveSitePopup,
 } from "@/services/popupService";
 import {
+  getSiteBackground,
+  resetSiteBackground,
+  saveSiteBackground,
+} from "@/services/siteBackgroundService";
+import {
   deleteProduct,
   getAllProducts,
   insertProduct,
@@ -26,6 +31,10 @@ import {
 import type { ProductInput, VariantInput } from "@/services/productService";
 import type { AdminProduct } from "@/types/database";
 import type { HeroImage, HeroImageInput } from "@/types/hero";
+import type {
+  SiteBackground,
+  SiteBackgroundInput,
+} from "@/types/siteBackground";
 import type { PopupInput, SitePopup } from "@/types/popup";
 import type { ProductVariant } from "@/types/product";
 
@@ -176,4 +185,28 @@ export async function resetHeroAction(): Promise<HeroImage> {
   const hero = await resetHeroImage();
   revalidatePath("/");
   return hero;
+}
+
+/** Kategoriler + Footer ortak arka plan ayarını getirir. */
+export async function fetchSiteBackgroundAction(): Promise<SiteBackground> {
+  await assertAdmin();
+  return getSiteBackground();
+}
+
+/** Kategoriler + Footer ortak arka plan ayarını kaydeder. */
+export async function saveSiteBackgroundAction(
+  input: SiteBackgroundInput,
+): Promise<SiteBackground> {
+  await assertAdmin();
+  const background = await saveSiteBackground(input);
+  revalidatePath("/", "layout");
+  return background;
+}
+
+/** Kategoriler + Footer ortak arka plan ayarını sıfırlar. */
+export async function resetSiteBackgroundAction(): Promise<SiteBackground> {
+  await assertAdmin();
+  const background = await resetSiteBackground();
+  revalidatePath("/", "layout");
+  return background;
 }

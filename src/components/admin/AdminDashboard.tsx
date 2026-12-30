@@ -19,6 +19,7 @@ import {
 } from "@/app/admin/actions";
 import HeroManager from "@/components/admin/HeroManager";
 import PopupManager from "@/components/admin/PopupManager";
+import SiteBackgroundManager from "@/components/admin/SiteBackgroundManager";
 import VariantEditor, {
   draftsToInput,
   emptyVariantDraft,
@@ -237,6 +238,9 @@ export default function AdminDashboard() {
 
       {/* Karşılama pop-up yöneticisi (tek yuva) */}
       <PopupManager />
+
+      {/* Kategoriler + Footer ortak arka plan yöneticisi */}
+      <SiteBackgroundManager />
 
       {/* Durum mesajları */}
       {error && (

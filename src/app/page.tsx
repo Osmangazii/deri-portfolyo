@@ -11,17 +11,6 @@ import {
   EMPTY_HERO,
 } from "@/types/hero";
 
-type Category = {
-  name: string;
-  href: string;
-};
-
-const CATEGORIES: Category[] = [
-  { name: "ÇANTA", href: "/kategori/canta" },
-  { name: "CÜZDAN", href: "/kategori/cuzdan" },
-  { name: "KEMER", href: "/kategori/kemer" },
-  { name: "AKSESUAR", href: "/kategori/aksesuar" },
-];
 
 export default async function Home() {
   const products = await getProducts();
@@ -100,55 +89,6 @@ export default async function Home() {
           </ul>
         </div>
       </section>
-
-      {/* Kategoriler */}
-      <section className="border-t border-zinc-800 px-6 py-20 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex items-end justify-between gap-6">
-            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Kategoriler
-            </h2>
-            <Link
-              href="/kategori/yeni-gelenler"
-              className="text-xs font-medium uppercase tracking-[0.25em] text-zinc-400 transition-colors hover:text-white"
-            >
-              Tümünü Gör
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
-            {CATEGORIES.map((category, index) => (
-              <CategoryCard
-                key={category.name}
-                category={category}
-                index={index}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
     </main>
-  );
-}
-
-function CategoryCard({
-  category,
-  index,
-}: {
-  category: Category;
-  index: number;
-}) {
-  return (
-    <Link href={category.href} className="group block">
-      <div className="relative aspect-3/4 overflow-hidden bg-zinc-900">
-        <div className="absolute inset-0 bg-linear-to-br from-zinc-800 to-zinc-950 transition-transform duration-500 group-hover:scale-105" />
-        <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs font-medium uppercase tracking-[0.35em] text-zinc-500">
-          0{index + 1}
-        </p>
-      </div>
-      <p className="mt-5 text-center text-sm font-semibold uppercase tracking-[0.3em] text-zinc-300 transition-colors group-hover:text-white">
-        {category.name}
-      </p>
-    </Link>
   );
 }
