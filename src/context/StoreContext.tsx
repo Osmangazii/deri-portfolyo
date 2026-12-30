@@ -36,6 +36,11 @@ const TRANSLATIONS: Record<string, Record<Language, string>> = {
   },
   "Alışverişe Başla": { TR: "Alışverişe Başla", EN: "Start Shopping" },
   "Ara Toplam": { TR: "Ara Toplam", EN: "Subtotal" },
+  "ÖDEMEYE GEÇ": { TR: "ÖDEMEYE GEÇ", EN: "PROCEED TO CHECKOUT" },
+  "Kredi kartı ile güvenli ödeme (Visa / Mastercard / Troy)": {
+    TR: "Kredi kartı ile güvenli ödeme (Visa / Mastercard / Troy)",
+    EN: "Secure card payment (Visa / Mastercard / Troy)",
+  },
   "SİPARİŞİ TAMAMLA (WHATSAPP)": {
     TR: "SİPARİŞİ TAMAMLA (WHATSAPP)",
     EN: "COMPLETE ORDER (WHATSAPP)",

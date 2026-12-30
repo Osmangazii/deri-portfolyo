@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
+import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 
 type FooterLink = {
   label: string;
@@ -17,6 +18,10 @@ const CUSTOMER_CARE_LINKS: FooterLink[] = [
   { label: "Deri Bakım Rehberi", href: "#" },
   { label: "Kargo ve Teslimat", href: "#" },
   { label: "İade ve Değişim Politikası", href: "#" },
+  {
+    label: `WhatsApp Destek · ${WHATSAPP_DISPLAY}`,
+    href: whatsappUrl("Merhaba, yardım almak istiyorum."),
+  },
 ];
 
 const SOCIAL_LINKS: FooterLink[] = [

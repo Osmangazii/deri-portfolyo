@@ -151,6 +151,51 @@ async function initSchema(): Promise<void> {
   await db.execute(
     "insert or ignore into site_background (id, enabled, image_url, opacity) values ('default', 0, '', 65)",
   );
+
+  // Siparişler (kartlı ödeme / iyzico). Hazırlık: status -> pending | paid | failed | refunded.
+  await db.execute(`
+    create table if not exists orders (
+      id text primary key,
+      customer_id text,
+      customer_info text not null default '{}',
+      total_amount real not null default 0,
+      currency text not null default 'TRY',
+      status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'refunded')),
+      provider text not null default 'iyzico',
+      provider_payment_id text,
+      provider_token text,
+      failure_reason text,
+      created_at text not null default (datetime('now')),
+      updated_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "create index if not exists orders_customer_idx on orders (customer_id)",
+  );
+  await db.execute(
+    "create index if not exists orders_status_idx on orders (status)",
+  );
+  await db.execute(
+    "create index if not exists orders_provider_token_idx on orders (provider_token)",
+  );
+
+  // Sipariş kalemleri (fiyatlar ödeme anında sunucu tarafında hesaplanıp dondurulur).
+  await db.execute(`
+    create table if not exists order_items (
+      id text primary key,
+      order_id text not null references orders (id) on delete cascade,
+      product_id text not null,
+      variant_id text not null default '',
+      title text not null default '',
+      category text not null default '',
+      unit_price real not null default 0,
+      quantity integer not null default 1,
+      created_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "create index if not exists order_items_order_idx on order_items (order_id)",
+  );
 }
 
 /**

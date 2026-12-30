@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Zanaat — Hakkımızda",
@@ -135,6 +136,19 @@ export default function AboutPage() {
         >
           KOLEKSİYONU İNCELE
         </Link>
+        <p className="mt-8 text-xs uppercase tracking-[0.2em] text-neutral-500">
+          Sorularınız için:{" "}
+          <Link
+            href={whatsappUrl(
+              "Merhaba, koleksiyon hakkında bilgi almak istiyorum.",
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-neutral-300 underline underline-offset-4 transition-colors hover:text-white"
+          >
+            WhatsApp {WHATSAPP_DISPLAY}
+          </Link>
+        </p>
       </section>
     </main>
   );

@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Accordion from "@/components/Accordion";
 import ProductGallery from "@/components/ProductGallery";
 import ProductOptions from "@/components/ProductOptions";
 import { MOCK_PRODUCTS } from "@/data/products";
+import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 import { getProductBySlug } from "@/services/productService";
 
 type ProductPageProps = {
@@ -68,6 +70,19 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <Accordion title="Kargo & Teslimat">
               Siparişleriniz 2-4 iş günü içinde, özenle paketlenerek kargoya
               verilir. Kargo detayları (placeholder).
+              <p className="mt-3">
+                Sorularınız için WhatsApp:{" "}
+                <Link
+                  href={whatsappUrl(
+                    "Merhaba, kargo ve teslimat hakkında bilgi almak istiyorum.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white underline underline-offset-4 transition-colors hover:text-neutral-300"
+                >
+                  {WHATSAPP_DISPLAY}
+                </Link>
+              </p>
             </Accordion>
             <Accordion title="Bakım Talimatları">
               Deriyi nemden ve doğrudan güneş ışığından koruyun; düzenli olarak

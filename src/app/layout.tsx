@@ -5,6 +5,7 @@ import CartDrawer from "@/components/CartDrawer";
 import FooterBand from "@/components/FooterBand";
 import Header from "@/components/Header";
 import WelcomePopup from "@/components/WelcomePopup";
+import WhatsAppSupportButton from "@/components/WhatsAppSupportButton";
 import { CartProvider } from "@/context/CartContext";
 import { CustomerProvider } from "@/context/CustomerContext";
 import { StoreProvider } from "@/context/StoreContext";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {children}
               <FooterBand background={background} />
               <CartDrawer />
+              <WhatsAppSupportButton />
               <WelcomePopup popup={popup} />
             </CartProvider>
           </CustomerProvider>

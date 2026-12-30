@@ -4,9 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import FreeShippingBar from "@/components/FreeShippingBar";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { getUnitPrice, useCart } from "@/context/CartContext";
 import type { CartItem } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
+import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 
 export default function CartDrawer() {
   const { items, isCartOpen, subtotal, closeCart } = useCart();
@@ -95,12 +97,26 @@ export default function CartDrawer() {
                 {formatPrice(subtotal)}
               </span>
             </div>
-            <button
-              type="button"
-              className="mt-4 w-full cursor-pointer bg-white py-4 text-sm font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-[#C9A227]"
+            <Link
+              href="/odeme"
+              onClick={closeCart}
+              className="mt-4 block w-full bg-white py-4 text-center text-sm font-semibold uppercase tracking-[0.2em] text-black transition-colors hover:bg-neutral-200"
             >
-              {t("SİPARİŞİ TAMAMLA (WHATSAPP)")}
-            </button>
+              {t("ÖDEMEYE GEÇ")}
+            </Link>
+            <p className="mt-2 text-center text-[0.65rem] uppercase tracking-[0.15em] text-neutral-500">
+              {t("Kredi kartı ile güvenli ödeme (Visa / Mastercard / Troy)")}
+            </p>
+            <Link
+              href={whatsappUrl("Merhaba, sepetim hakkında yardım almak istiyorum.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeCart}
+              className="mt-4 flex items-center justify-center gap-2 text-xs text-neutral-400 transition-colors hover:text-white"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+              <span>WhatsApp: {WHATSAPP_DISPLAY}</span>
+            </Link>
           </div>
         )}
       </aside>
