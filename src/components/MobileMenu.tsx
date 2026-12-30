@@ -1,17 +1,10 @@
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
 type NavLink = {
   label: string;
   href: string;
 };
-
-const GENDER_TABS: NavLink[] = [
-  { label: "KADIN", href: "/kadin" },
-  { label: "ERKEK", href: "/erkek" },
-  { label: "UNISEX", href: "/unisex" },
-];
 
 const NAV_SECTIONS: NavLink[] = [
   { label: "ÇANTA", href: "/kategori/canta" },
@@ -21,8 +14,8 @@ const NAV_SECTIONS: NavLink[] = [
 ];
 
 const BOTTOM_ACTIONS: NavLink[] = [
-  { label: "Oturum Aç", href: "/hesap" },
-  { label: "İstek Listem", href: "/istek-listesi" },
+  { label: "Hesabım", href: "/hesabim" },
+  { label: "İstek Listem", href: "/hesabim?tab=favorites" },
 ];
 
 type MobileMenuProps = {
@@ -31,26 +24,6 @@ type MobileMenuProps = {
 };
 
 export default function MobileMenu({ open, onClose }: MobileMenuProps) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  // Aktif cinsiyet: cinsiyet rotasından veya ?gender= parametresinden
-  const queryGender = searchParams.get("gender");
-  const activeGender =
-    pathname === "/kadin"
-      ? "kadin"
-      : pathname === "/erkek"
-        ? "erkek"
-        : pathname === "/unisex"
-          ? "unisex"
-          : queryGender === "kadin" || queryGender === "erkek" || queryGender === "unisex"
-            ? queryGender
-            : undefined;
-
-  // Kategori linklerine aktif cinsiyeti ?gender= olarak eklenir
-  const categoryHref = (href: string) =>
-    activeGender ? `${href}?gender=${activeGender}` : href;
-
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -79,20 +52,8 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Üst: cinsiyet switcher + kapat */}
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-900 px-4 py-4">
-          <div className="flex items-center gap-1 rounded-md border border-neutral-800 p-1">
-            {GENDER_TABS.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                onClick={onClose}
-                className="rounded px-2.5 py-1.5 text-xs font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-neutral-800 hover:text-neutral-400"
-              >
-                {tab.label}
-              </Link>
-            ))}
-          </div>
+        {/* Üst: kapat */}
+        <div className="flex items-center justify-end border-b border-neutral-900 px-4 py-4">
           <button
             type="button"
             aria-label="Menüyü kapat"
@@ -112,7 +73,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
             {NAV_SECTIONS.map((section) => (
               <li key={section.href}>
                 <Link
-                  href={categoryHref(section.href)}
+                  href={section.href}
                   onClick={onClose}
                   className="block py-4 text-sm font-medium uppercase tracking-[0.15em] text-neutral-100 transition-colors hover:text-neutral-400"
                 >
