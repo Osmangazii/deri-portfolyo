@@ -58,7 +58,7 @@ export default async function Home() {
               href="/kategori/yeni-gelenler"
               className="bg-[#C6213A] px-8 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-[#a91b30]"
             >
-              YENİ GELENLER
+              TÜM ÜRÜNLER
             </Link>
           </div>
         </div>

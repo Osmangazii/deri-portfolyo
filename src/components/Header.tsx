@@ -13,6 +13,7 @@ type NavLink = {
 };
 
 const CATEGORY_LINKS: NavLink[] = [
+  { label: "TÜM ÜRÜNLER", href: "/kategori/yeni-gelenler" },
   { label: "ÇANTA", href: "/kategori/canta" },
   { label: "CÜZDAN", href: "/kategori/cuzdan" },
   { label: "KEMER", href: "/kategori/kemer" },

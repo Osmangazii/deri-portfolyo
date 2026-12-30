@@ -73,7 +73,7 @@ export default function FooterBand({
                   href="/kategori/yeni-gelenler"
                   className="text-xs font-medium uppercase tracking-[0.25em] text-zinc-400 transition-colors hover:text-white"
                 >
-                  Tümünü Gör
+                  Tüm Ürünler
                 </Link>
               </div>
 

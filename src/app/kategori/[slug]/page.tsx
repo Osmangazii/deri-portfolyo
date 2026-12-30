@@ -16,7 +16,7 @@ type CategoryInfo = {
 };
 
 const CATEGORIES_BY_SLUG: Record<string, CategoryInfo> = {
-  "yeni-gelenler": { title: "⭐ YENİ GELENLER" },
+  "yeni-gelenler": { title: "TÜM ÜRÜNLER" },
   "canta": { title: "ÇANTA", category: "canta" },
   "cuzdan": { title: "CÜZDAN", category: "cuzdan" },
   "kemer": { title: "KEMER", category: "kemer" },

@@ -10,7 +10,7 @@ const QUICK_LINKS: FooterLink[] = [
   { label: "Ana Sayfa", href: "/" },
   { label: "Kategoriler", href: "/kategori/yeni-gelenler" },
   { label: "Zanaat", href: "/about" },
-  { label: "Yeni Gelenler", href: "/kategori/yeni-gelenler" },
+  { label: "Tüm Ürünler", href: "/kategori/yeni-gelenler" },
 ];
 
 const CUSTOMER_CARE_LINKS: FooterLink[] = [
