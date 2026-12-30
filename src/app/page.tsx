@@ -1,9 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import BrandLogo from "@/components/BrandLogo";
+import HeroBackground from "@/components/HeroBackground";
 import HeroCta from "@/components/HeroCta";
 import ProductCard from "@/components/ProductCard";
+import { getHeroImage } from "@/services/heroService";
 import { getProducts } from "@/services/productService";
+import {
+  DEFAULT_HERO_ALT,
+  DEFAULT_HERO_IMAGE,
+  EMPTY_HERO,
+} from "@/types/hero";
 
 type Category = {
   name: string;
@@ -20,17 +26,25 @@ const CATEGORIES: Category[] = [
 export default async function Home() {
   const products = await getProducts();
 
+  // Hero görseli: admin ayarı; DB hatasında veya boşsa varsayılan görsele düşer.
+  let hero = EMPTY_HERO;
+  try {
+    hero = await getHeroImage();
+  } catch {
+    hero = EMPTY_HERO;
+  }
+  const heroSrc = hero.image_url.trim() || DEFAULT_HERO_IMAGE;
+  const heroAlt = hero.alt_text?.trim() || DEFAULT_HERO_ALT;
+
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero: baskın sola hizalı tipografi */}
-      <section className="relative h-svh w-full overflow-hidden">
-        <Image
-          src="/images/hero/photo-1711915506137-dd9e9b3488a1.avif"
-          alt="El yapımı deri koleksiyonu"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center"
+      <section className="relative h-svh w-full overflow-hidden bg-neutral-950">
+        <HeroBackground
+          src={heroSrc}
+          alt={heroAlt}
+          fallbackSrc={DEFAULT_HERO_IMAGE}
+          fallbackAlt={DEFAULT_HERO_ALT}
         />
         {/* Vinyet karartma — beyaz metin okunabilirliği için */}
         <div className="absolute inset-0 bg-linear-to-r from-black/70 via-black/35 to-black/45" />

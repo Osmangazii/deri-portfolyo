@@ -17,6 +17,7 @@ import {
   setStockAction,
   updateVariantsAction,
 } from "@/app/admin/actions";
+import HeroManager from "@/components/admin/HeroManager";
 import PopupManager from "@/components/admin/PopupManager";
 import VariantEditor, {
   draftsToInput,
@@ -230,6 +231,9 @@ export default function AdminDashboard() {
           </form>
         </div>
       </div>
+
+      {/* Hero görseli yöneticisi */}
+      <HeroManager />
 
       {/* Karşılama pop-up yöneticisi (tek yuva) */}
       <PopupManager />

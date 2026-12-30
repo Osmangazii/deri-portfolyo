@@ -5,6 +5,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, assertAdmin } from "@/lib/adminAuth";
 import {
+  getHeroImage,
+  resetHeroImage,
+  saveHeroImage,
+} from "@/services/heroService";
+import {
   clearSitePopup,
   getSitePopup,
   saveSitePopup,
@@ -20,6 +25,7 @@ import {
 } from "@/services/productService";
 import type { ProductInput, VariantInput } from "@/services/productService";
 import type { AdminProduct } from "@/types/database";
+import type { HeroImage, HeroImageInput } from "@/types/hero";
 import type { PopupInput, SitePopup } from "@/types/popup";
 import type { ProductVariant } from "@/types/product";
 
@@ -146,4 +152,28 @@ export async function clearPopupAction(): Promise<SitePopup> {
   const popup = await clearSitePopup();
   revalidatePath("/", "layout");
   return popup;
+}
+
+/** Admin paneli hero görseli ayarını getirir. */
+export async function fetchHeroAction(): Promise<HeroImage> {
+  await assertAdmin();
+  return getHeroImage();
+}
+
+/** Hero görseli ayarını kaydeder. */
+export async function saveHeroAction(
+  input: HeroImageInput,
+): Promise<HeroImage> {
+  await assertAdmin();
+  const hero = await saveHeroImage(input);
+  revalidatePath("/");
+  return hero;
+}
+
+/** Hero görselini varsayılana sıfırlar. */
+export async function resetHeroAction(): Promise<HeroImage> {
+  await assertAdmin();
+  const hero = await resetHeroImage();
+  revalidatePath("/");
+  return hero;
 }

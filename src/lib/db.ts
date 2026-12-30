@@ -123,6 +123,20 @@ async function initSchema(): Promise<void> {
   await db.execute(
     "insert or ignore into site_popup (id, enabled, image_url, link_url, alt_text) values ('default', 0, '', null, null)",
   );
+
+  // Ana sayfa hero arka plan görseli ayarı (tek satır: id = 'default').
+  // `image_url` boşsa istemci varsayılan görseli kullanır.
+  await db.execute(`
+    create table if not exists site_hero (
+      id text primary key,
+      image_url text not null default '',
+      alt_text text,
+      updated_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "insert or ignore into site_hero (id, image_url, alt_text) values ('default', '', null)",
+  );
 }
 
 /**

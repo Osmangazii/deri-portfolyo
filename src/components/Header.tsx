@@ -132,8 +132,8 @@ function Logo({ className = "" }: { className?: string }) {
       className={`inline-flex items-center ${className}`}
     >
       <BrandLogo
-        variant="whiteWordmark"
-        className="h-7 w-auto sm:h-8"
+        variant="whiteIcon"
+        className="h-8 w-8 sm:h-9 sm:w-9"
         priority
       />
     </Link>
