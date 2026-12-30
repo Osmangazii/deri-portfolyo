@@ -19,9 +19,6 @@ export interface CustomerRow {
   created_at: string;
 }
 
-interface FavoriteRow {
-  product_id: string;
-}
 
 interface CartRow {
   product_id: string;
@@ -118,56 +115,6 @@ export async function linkGoogleAccount(
   });
 }
 
-// ------------------------------------------------------------
-// Favoriler
-// ------------------------------------------------------------
-
-export async function getFavoriteIds(customerId: string): Promise<string[]> {
-  await ensureSchema();
-  const result = await db.execute({
-    sql: "select product_id from customer_favorites where customer_id = ? order by created_at desc",
-    args: [customerId],
-  });
-  return (result.rows as unknown as FavoriteRow[]).map((row) => row.product_id);
-}
-
-export async function addFavorite(
-  customerId: string,
-  productId: string,
-): Promise<void> {
-  await ensureSchema();
-  await db.execute({
-    sql: `insert into customer_favorites (id, customer_id, product_id)
-          values (?, ?, ?)
-          on conflict (customer_id, product_id) do nothing`,
-    args: [randomUUID(), customerId, productId],
-  });
-}
-
-export async function removeFavorite(
-  customerId: string,
-  productId: string,
-): Promise<void> {
-  await ensureSchema();
-  await db.execute({
-    sql: "delete from customer_favorites where customer_id = ? and product_id = ?",
-    args: [customerId, productId],
-  });
-}
-
-export async function getFavoriteProducts(
-  customerId: string,
-): Promise<Product[]> {
-  const ids = await getFavoriteIds(customerId);
-  if (ids.length === 0) {
-    return [];
-  }
-  const products = await getProductsByIds(ids);
-  const byId = new Map(products.map((product) => [product.id, product]));
-  return ids
-    .map((id) => byId.get(id))
-    .filter((product): product is Product => Boolean(product));
-}
 
 // ------------------------------------------------------------
 // Kalıcı sepet

@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
 import MobileMenu from "@/components/MobileMenu";
 import { useCart } from "@/context/CartContext";
-import { useFavorites } from "@/context/FavoritesContext";
 
 type NavLink = {
   label: string;
@@ -29,7 +28,6 @@ export default function Header() {
   // Ana sayfada en üstte gizli, scroll'da görünür; diğer tüm sayfalarda her zaman görünür
   const showHeader = !isHomepage || isScrolled;
   const { totalItemCount, toggleCart } = useCart();
-  const { favoriteIds } = useFavorites();
 
   // Ana sayfada scroll eşiği: >40px'te header görünür. Rota değişince yeniden hesapla.
   useEffect(() => {
@@ -83,7 +81,7 @@ export default function Header() {
         {/* Orta: logo (esnemez, ortalı) */}
         <Logo className="shrink-0" />
 
-        {/* Sağ: hesap + favoriler + sepet */}
+        {/* Sağ: hesap + sepet */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-3 sm:gap-4">
           <Link
             href="/hesabim"
@@ -93,19 +91,7 @@ export default function Header() {
           >
             <UserIcon className="h-5 w-5" />
           </Link>
-          <Link
-            href="/hesabim?tab=favorites"
-            aria-label="Favorilerim"
-            title="Favorilerim"
-            className="relative shrink-0 text-neutral-200 transition-colors hover:text-white"
-          >
-            <HeartIcon className="h-5 w-5" />
-            {favoriteIds.size > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-semibold leading-none text-black">
-                {favoriteIds.size}
-              </span>
-            )}
-          </Link>
+
           <IconButton
             label="Sepetim"
             badgeCount={totalItemCount}
@@ -224,22 +210,6 @@ function UserIcon({ className }: IconProps) {
   );
 }
 
-function HeartIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-    </svg>
-  );
-}
 
 function BagIcon({ className }: IconProps) {
   return (

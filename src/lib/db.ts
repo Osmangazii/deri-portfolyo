@@ -91,20 +91,6 @@ async function initSchema(): Promise<void> {
     "create index if not exists customers_google_idx on customers (google_id)",
   );
 
-  // Müşteri favorileri (customer + product başına tek kayıt)
-  await db.execute(`
-    create table if not exists customer_favorites (
-      id text primary key,
-      customer_id text not null references customers (id) on delete cascade,
-      product_id text not null,
-      created_at text not null default (datetime('now')),
-      unique (customer_id, product_id)
-    )
-  `);
-  await db.execute(
-    "create index if not exists customer_favorites_customer_idx on customer_favorites (customer_id)",
-  );
-
   // Müşteri sepeti (kalıcı). variant_id yoksa boş string (unique çalışsın diye).
   await db.execute(`
     create table if not exists customer_cart_items (

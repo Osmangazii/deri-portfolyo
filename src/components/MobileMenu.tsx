@@ -15,7 +15,6 @@ const NAV_SECTIONS: NavLink[] = [
 
 const BOTTOM_ACTIONS: NavLink[] = [
   { label: "Hesabım", href: "/hesabim" },
-  { label: "İstek Listem", href: "/hesabim?tab=favorites" },
 ];
 
 type MobileMenuProps = {

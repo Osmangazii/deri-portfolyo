@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import AddToCartButton from "@/components/AddToCartButton";
 import type { CartVariant } from "@/context/CartContext";
-import { useFavorites } from "@/context/FavoritesContext";
 import { useStore } from "@/context/StoreContext";
 import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant, VariantType } from "@/types/product";
@@ -44,8 +43,6 @@ function uniqueSizes(variants: ProductVariant[]): string[] {
 
 export default function ProductOptions({ product }: { product: Product }) {
   const { formatPrice, t } = useStore();
-  const { isFavorite, toggleFavorite } = useFavorites();
-  const wishlisted = isFavorite(product.id);
   const variants = useMemo(() => product.variants ?? [], [product.variants]);
 
   // Ürünün varyant ekseni: ilk varyanttan türetilir (admin ürün başına tek tip belirler)
@@ -215,47 +212,16 @@ export default function ProductOptions({ product }: { product: Product }) {
         </p>
       )}
 
-      {/* Sepete ekle + favorilere ekle */}
-      <div className="mt-10 flex gap-3">
+      {/* Sepete ekle */}
+      <div className="mt-10">
         <AddToCartButton
           product={product}
           variant={cartVariant}
           disabled={outOfStock}
           label={outOfStock ? t("Tükendi") : undefined}
-          className="flex-1 cursor-pointer bg-white py-4 text-sm font-semibold uppercase tracking-[0.25em] text-black transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full cursor-pointer bg-white py-4 text-sm font-semibold uppercase tracking-[0.25em] text-black transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
         />
-        <button
-          type="button"
-          aria-label={wishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
-          aria-pressed={wishlisted}
-          title={wishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
-          onClick={() => void toggleFavorite(product.id)}
-          className={`flex w-14 cursor-pointer items-center justify-center border transition-colors ${
-            wishlisted
-              ? "border-[#C6213A] text-[#C6213A]"
-              : "border-neutral-700 text-neutral-300 hover:border-white hover:text-white"
-          }`}
-        >
-          <HeartIcon className={`h-5 w-5 ${wishlisted ? "fill-current" : ""}`} />
-        </button>
       </div>
     </div>
-  );
-}
-
-function HeartIcon({ className }: { className: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-    </svg>
   );
 }

@@ -2,7 +2,6 @@
 
 import type { MouseEvent } from "react";
 import { useCart } from "@/context/CartContext";
-import { useFavorites } from "@/context/FavoritesContext";
 import type { Product } from "@/types/product";
 
 type QuickActionsProps = {
@@ -11,8 +10,6 @@ type QuickActionsProps = {
 
 export default function QuickActions({ product }: QuickActionsProps) {
   const { addToCart } = useCart();
-  const { isFavorite, toggleFavorite } = useFavorites();
-  const isWishlisted = isFavorite(product.id);
 
   // Butonlar görsel üzerinde Link dışında olsa da nav tetiklenmesin diye çifte güvence
   const stop = (e: MouseEvent<HTMLButtonElement>) => {
@@ -22,17 +19,6 @@ export default function QuickActions({ product }: QuickActionsProps) {
 
   return (
     <div className="absolute right-3 top-3 z-10 flex flex-col gap-2 transition-opacity duration-200 max-sm:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-      <QuickActionButton
-        label={isWishlisted ? "Favorilerden çıkar" : "Favorilere ekle"}
-        onClick={(e) => {
-          stop(e);
-          void toggleFavorite(product.id);
-        }}
-      >
-        <HeartIcon
-          className={`h-4 w-4 ${isWishlisted ? "fill-current text-[#C6213A]" : ""}`}
-        />
-      </QuickActionButton>
       <QuickActionButton
         label="Sepete ekle"
         onClick={(e) => {
@@ -75,26 +61,6 @@ function QuickActionButton({
 type IconProps = {
   className: string;
 };
-
-function HeartIcon({
-  className,
-  filled = false,
-}: IconProps & { filled?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill={filled ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-    </svg>
-  );
-}
 
 function BagIcon({ className }: IconProps) {
   return (

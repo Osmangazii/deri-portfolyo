@@ -245,7 +245,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   );
 }
 
-/** Verilen id'lerdeki ürünleri (varyantlarıyla) getirir. Sepet/favori yeniden kurulumu için. */
+/** Verilen id'lerdeki ürünleri (varyantlarıyla) getirir. Kalıcı sepet yeniden kurulumu için. */
 export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   if (ids.length === 0) {
     return [];

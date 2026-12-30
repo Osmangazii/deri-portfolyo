@@ -6,7 +6,6 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { CartProvider } from "@/context/CartContext";
 import { CustomerProvider } from "@/context/CustomerContext";
-import { FavoritesProvider } from "@/context/FavoritesContext";
 import { StoreProvider } from "@/context/StoreContext";
 import "./globals.css";
 
@@ -34,14 +33,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <StoreProvider>
           <CustomerProvider>
             <CartProvider>
-              <FavoritesProvider>
-                <Suspense fallback={null}>
-                  <Header />
-                </Suspense>
-                {children}
-                <Footer />
-                <CartDrawer />
-              </FavoritesProvider>
+              <Suspense fallback={null}>
+                <Header />
+              </Suspense>
+              {children}
+              <Footer />
+              <CartDrawer />
             </CartProvider>
           </CustomerProvider>
         </StoreProvider>

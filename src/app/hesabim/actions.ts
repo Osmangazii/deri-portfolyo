@@ -9,13 +9,10 @@ import {
   verifyPassword,
 } from "@/lib/customer-auth";
 import {
-  addFavorite,
   createCustomer,
   getCustomerRowByEmail,
-  getFavoriteIds,
   getPersistentCart,
   mergePersistentCart,
-  removeFavorite,
   replacePersistentCart,
 } from "@/services/customerService";
 import type { CustomerRow } from "@/services/customerService";
@@ -106,47 +103,6 @@ export async function logoutCustomerAction(): Promise<void> {
   redirect("/hesabim");
 }
 
-// ------------------------------------------------------------
-// Favoriler
-// ------------------------------------------------------------
-
-export async function getFavoriteIdsAction(): Promise<string[]> {
-  const customer = await getCurrentCustomer();
-  if (!customer) {
-    return [];
-  }
-  return getFavoriteIds(customer.id);
-}
-
-export async function toggleFavoriteAction(
-  productId: string,
-): Promise<{ favorited: boolean }> {
-  const customer = await getCurrentCustomer();
-  if (!customer) {
-    throw new Error("Favoriler için giriş yapmalısınız.");
-  }
-  const current = await getFavoriteIds(customer.id);
-  if (current.includes(productId)) {
-    await removeFavorite(customer.id, productId);
-    return { favorited: false };
-  }
-  await addFavorite(customer.id, productId);
-  return { favorited: true };
-}
-
-/** Misafirken işaretlenen favorileri girişte DB'ye taşır ve birleşik listeyi döner. */
-export async function mergeFavoritesAction(
-  productIds: string[],
-): Promise<string[]> {
-  const customer = await getCurrentCustomer();
-  if (!customer) {
-    return [];
-  }
-  for (const productId of productIds) {
-    await addFavorite(customer.id, productId);
-  }
-  return getFavoriteIds(customer.id);
-}
 
 // ------------------------------------------------------------
 // Sepet kalıcılığı
