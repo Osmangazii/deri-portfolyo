@@ -17,6 +17,7 @@ import {
   setStockAction,
   updateVariantsAction,
 } from "@/app/admin/actions";
+import PopupManager from "@/components/admin/PopupManager";
 import VariantEditor, {
   draftsToInput,
   emptyVariantDraft,
@@ -229,6 +230,9 @@ export default function AdminDashboard() {
           </form>
         </div>
       </div>
+
+      {/* Karşılama pop-up yöneticisi (tek yuva) */}
+      <PopupManager />
 
       {/* Durum mesajları */}
       {error && (

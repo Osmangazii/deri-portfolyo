@@ -5,6 +5,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, assertAdmin } from "@/lib/adminAuth";
 import {
+  clearSitePopup,
+  getSitePopup,
+  saveSitePopup,
+} from "@/services/popupService";
+import {
   deleteProduct,
   getAllProducts,
   insertProduct,
@@ -15,6 +20,7 @@ import {
 } from "@/services/productService";
 import type { ProductInput, VariantInput } from "@/services/productService";
 import type { AdminProduct } from "@/types/database";
+import type { PopupInput, SitePopup } from "@/types/popup";
 import type { ProductVariant } from "@/types/product";
 
 const SESSION_MAX_AGE = 60 * 60 * 8; // 8 saat
@@ -116,4 +122,28 @@ export async function removeProductAction(productId: string): Promise<void> {
   await deleteProduct(productId);
   revalidatePath("/");
   revalidatePath("/admin");
+}
+
+/** Admin paneli karşılama pop-up kaydını getirir. */
+export async function fetchPopupAction(): Promise<SitePopup> {
+  await assertAdmin();
+  return getSitePopup();
+}
+
+/** Karşılama pop-up'ını kaydeder (tek yuva: varsa güncellenir). */
+export async function savePopupAction(
+  input: PopupInput,
+): Promise<SitePopup> {
+  await assertAdmin();
+  const popup = await saveSitePopup(input);
+  revalidatePath("/", "layout");
+  return popup;
+}
+
+/** Karşılama pop-up'ını temizler ve devre dışı bırakır. */
+export async function clearPopupAction(): Promise<SitePopup> {
+  await assertAdmin();
+  const popup = await clearSitePopup();
+  revalidatePath("/", "layout");
+  return popup;
 }

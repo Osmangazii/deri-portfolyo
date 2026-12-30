@@ -106,6 +106,23 @@ async function initSchema(): Promise<void> {
   await db.execute(
     "create index if not exists customer_cart_customer_idx on customer_cart_items (customer_id)",
   );
+
+  // Tek yuvalı karşılama pop-up'ı (tek satır: id = 'default').
+  // `version` her admin kaydında artar; istemci "görüldü" durumunu buna göre tutar.
+  await db.execute(`
+    create table if not exists site_popup (
+      id text primary key,
+      enabled integer not null default 0,
+      image_url text not null default '',
+      link_url text,
+      alt_text text,
+      version integer not null default 1,
+      updated_at text not null default (datetime('now'))
+    )
+  `);
+  await db.execute(
+    "insert or ignore into site_popup (id, enabled, image_url, link_url, alt_text) values ('default', 0, '', null, null)",
+  );
 }
 
 /**
