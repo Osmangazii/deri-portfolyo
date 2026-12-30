@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { startCheckoutAction } from "@/app/odeme/actions";
 import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 import { getUnitPrice, useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
@@ -20,6 +19,9 @@ const CARD_BRANDS: { id: CardBrand; label: string }[] = [
   { id: "mastercard", label: "MASTERCARD" },
   { id: "troy", label: "TROY" },
 ];
+
+const CHECKOUT_ENDPOINT = "/api/payments/iyzico/initialize";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function CheckoutView() {
   const { items, subtotal } = useCart();
@@ -41,29 +43,98 @@ export default function CheckoutView() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const customer = {
+      fullName: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+      city: form.city.trim(),
+    };
+    const formValid =
+      customer.fullName.length >= 2 &&
+      EMAIL_RE.test(customer.email) &&
+      customer.phone.replace(/\D/g, "").length >= 10 &&
+      customer.address.length >= 10 &&
+      customer.city.length >= 2;
+
+    // Geçici teşhis logu — sorun çözülünce kaldırılabilir
+    console.log("[checkout-click]", {
+      disabled: isSubmitting,
+      isSubmitting,
+      cartCount: items.length,
+      formValid,
+      cardBrand,
+      endpoint: CHECKOUT_ENDPOINT,
+    });
+
     setError(null);
+    if (isSubmitting) {
+      return;
+    }
     if (items.length === 0) {
       setError("Sepetiniz boş.");
       return;
     }
+    if (!formValid) {
+      setError(
+        "Lütfen teslimat bilgilerini eksiksiz doldurun (geçerli e-posta ve en az 10 haneli telefon).",
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      const result = await startCheckoutAction({
-        items: items.map((item) => ({
-          product_id: item.product.id,
-          variant_id: item.variant?.id ?? "",
-          quantity: item.quantity,
-        })),
-        customer: form,
-        cardBrand,
+      const response = await fetch(CHECKOUT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            product_id: item.product.id,
+            variant_id: item.variant?.id ?? "",
+            quantity: item.quantity,
+          })),
+          customer,
+          cardBrand,
+        }),
       });
-      if (!result.ok) {
-        setError(result.error);
+
+      const rawText = await response.text();
+      console.log("[checkout-response]", {
+        url: CHECKOUT_ENDPOINT,
+        status: response.status,
+      });
+
+      let data: {
+        ok?: boolean;
+        error?: string;
+        paymentPageUrl?: string;
+      } = {};
+      try {
+        data = JSON.parse(rawText) as typeof data;
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok || !data.ok || !data.paymentPageUrl) {
+        const message =
+          data.error ||
+          (response.ok
+            ? "Ödeme başlatılamadı."
+            : `Ödeme başlatılamadı (HTTP ${response.status}).`);
+        console.error("[checkout-error]", {
+          url: CHECKOUT_ENDPOINT,
+          status: response.status,
+          message,
+        });
+        setError(message);
         setIsSubmitting(false);
         return;
       }
-      window.location.assign(result.paymentPageUrl);
+
+      window.location.assign(data.paymentPageUrl);
     } catch (err) {
+      console.error("[checkout-error]", err);
       setError(
         err instanceof Error ? err.message : "Ödeme başlatılırken hata oluştu.",
       );
@@ -92,6 +163,7 @@ export default function CheckoutView() {
       {/* Sol: teslimat / iletişim bilgileri */}
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="border border-neutral-900 p-5 sm:p-6"
       >
         <h2 className="text-sm font-semibold uppercase tracking-[0.25em] text-white">
