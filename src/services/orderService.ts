@@ -23,6 +23,7 @@ interface OrderRow {
   provider: string;
   provider_payment_id: string | null;
   provider_token: string | null;
+  card_brand: string | null;
   failure_reason: string | null;
   created_at: string;
   updated_at: string;
@@ -186,20 +187,22 @@ export async function createOrder(input: {
   items: PricedOrderItem[];
   total: number;
   provider: string;
+  cardBrand: string;
 }): Promise<string> {
   await ensureSchema();
   const orderId = randomUUID();
 
   const statements = [
     {
-      sql: `insert into orders (id, customer_id, customer_info, total_amount, currency, status, provider)
-            values (?, ?, ?, ?, 'TRY', 'pending', ?)`,
+      sql: `insert into orders (id, customer_id, customer_info, total_amount, currency, status, provider, card_brand)
+            values (?, ?, ?, ?, 'TRY', 'pending', ?, ?)`,
       args: [
         orderId,
         input.customerId,
         JSON.stringify(input.customerInfo),
         input.total,
         input.provider,
+        input.cardBrand,
       ],
     },
     ...input.items.map((item) => ({
@@ -253,6 +256,7 @@ function mapOrder(row: OrderRow, items: OrderItemRecord[]): OrderRecord {
     provider: row.provider ?? "iyzico",
     provider_payment_id: row.provider_payment_id ?? null,
     provider_token: row.provider_token ?? null,
+    card_brand: row.card_brand ?? "",
     failure_reason: row.failure_reason ?? null,
     created_at: row.created_at ?? "",
     updated_at: row.updated_at ?? "",

@@ -1,5 +1,7 @@
 export type OrderStatus = "pending" | "paid" | "failed" | "refunded";
 
+export type CardBrand = "visa" | "mastercard" | "troy";
+
 export type CheckoutCustomerInfo = {
   fullName: string;
   email: string;
@@ -41,6 +43,7 @@ export type OrderRecord = {
   provider: string;
   provider_payment_id: string | null;
   provider_token: string | null;
+  card_brand: string;
   failure_reason: string | null;
   created_at: string;
   updated_at: string;

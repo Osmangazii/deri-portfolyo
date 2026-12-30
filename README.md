@@ -20,6 +20,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment Variables
+
+Kopyalayın: `env.example` → `.env.local` (yer tutucu değerleri gerçek değerlerle değiştirin).
+
+| Değişken | Açıklama |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Sitenin tam adresi (iyzico callback URL'i için) |
+| `ADMIN_PASSWORD` | Admin paneli giriş şifresi |
+| `CUSTOMER_SESSION_SECRET` | Müşteri oturum çerezi imza anahtarı |
+| `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Turso (Cloud SQLite) bağlantısı |
+| `IYZICO_API_KEY` / `IYZICO_SECRET_KEY` | iyzico API anahtarları (yalnızca sunucu tarafı) |
+| `IYZICO_BASE_URL` | Boşsa `https://sandbox-api.iyzipay.com` kullanılır |
+| `PAYMENT_PROVIDER` | Opsiyonel, varsayılan `iyzico` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth (opsiyonel) |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob (opsiyonel; yoksa `public/uploads`) |
+
+> Not: `.env.example` dosyası bu çalışma alanında `private_files` ile korunduğu için şablon `env.example` adıyla tutulur.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -7,6 +7,7 @@ import { startCheckoutAction } from "@/app/odeme/actions";
 import { WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/contact";
 import { getUnitPrice, useCart } from "@/context/CartContext";
 import { useStore } from "@/context/StoreContext";
+import type { CardBrand } from "@/types/order";
 
 const INPUT_CLASS =
   "w-full border border-neutral-800 bg-neutral-950 px-3 py-2.5 text-sm text-white outline-none transition-colors placeholder:text-neutral-600 focus:border-neutral-500";
@@ -14,7 +15,11 @@ const INPUT_CLASS =
 const LABEL_CLASS =
   "mb-1.5 block text-[0.65rem] uppercase tracking-[0.2em] text-neutral-500";
 
-const PAYMENT_BADGES = ["VISA", "MASTERCARD", "TROY"];
+const CARD_BRANDS: { id: CardBrand; label: string }[] = [
+  { id: "visa", label: "VISA" },
+  { id: "mastercard", label: "MASTERCARD" },
+  { id: "troy", label: "TROY" },
+];
 
 export default function CheckoutView() {
   const { items, subtotal } = useCart();
@@ -26,6 +31,7 @@ export default function CheckoutView() {
     address: "",
     city: "",
   });
+  const [cardBrand, setCardBrand] = useState<CardBrand>("visa");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,6 +55,7 @@ export default function CheckoutView() {
           quantity: item.quantity,
         })),
         customer: form,
+        cardBrand,
       });
       if (!result.ok) {
         setError(result.error);
@@ -174,24 +181,38 @@ export default function CheckoutView() {
             Ödeme Yöntemi
           </h2>
           <div className="mt-4 border border-white/10 bg-white/[0.03] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-medium text-white">
-                Kredi / Banka Kartı
-              </p>
-              <div className="flex items-center gap-2">
-                {PAYMENT_BADGES.map((badge) => (
-                  <span
-                    key={badge}
-                    className="border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-neutral-400"
+            <p className="text-sm font-medium text-white">
+              Kredi / Banka Kartı
+            </p>
+            <div
+              role="radiogroup"
+              aria-label="Kart türü"
+              className="mt-3 flex flex-wrap items-center gap-2"
+            >
+              {CARD_BRANDS.map((brand) => {
+                const active = cardBrand === brand.id;
+                return (
+                  <button
+                    key={brand.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setCardBrand(brand.id)}
+                    className={`cursor-pointer border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest transition-colors ${
+                      active
+                        ? "border-white bg-white text-black"
+                        : "border-white/10 text-neutral-400 hover:border-white/40 hover:text-white"
+                    }`}
                   >
-                    {badge}
-                  </span>
-                ))}
-              </div>
+                    {brand.label}
+                  </button>
+                );
+              })}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-neutral-400">
-              Ödemeniz iyzico güvenli ödeme ekranında 3D Secure doğrulamasıyla
-              alınır. Kart bilgileriniz sitemizde saklanmaz.
+              Kart türünüzü seçin; ödemeniz iyzico güvenli ödeme ekranında 3D
+              Secure doğrulamasıyla alınır. Kart bilgileriniz sitemizde
+              saklanmaz.
             </p>
           </div>
         </div>

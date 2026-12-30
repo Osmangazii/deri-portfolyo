@@ -164,11 +164,25 @@ async function initSchema(): Promise<void> {
       provider text not null default 'iyzico',
       provider_payment_id text,
       provider_token text,
+      card_brand text not null default '',
       failure_reason text,
       created_at text not null default (datetime('now')),
       updated_at text not null default (datetime('now'))
     )
   `);
+  // Mevcut kurulumlar için idempotent migrasyon: card_brand sütunu yoksa ekle.
+  // Not: SQLite "ADD COLUMN IF NOT EXISTS" desteklemez → PRAGMA ile kontrol edilir.
+  const orderColumnInfo = await db.execute(
+    "select name from pragma_table_info('orders')",
+  );
+  const hasCardBrand = orderColumnInfo.rows.some(
+    (row) => String(row.name) === "card_brand",
+  );
+  if (!hasCardBrand) {
+    await db.execute(
+      "alter table orders add column card_brand text not null default ''",
+    );
+  }
   await db.execute(
     "create index if not exists orders_customer_idx on orders (customer_id)",
   );

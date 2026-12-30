@@ -157,15 +157,24 @@ export default async function OrderResultPage({
           </span>
         </div>
 
-        {order.customer_info?.email && (
-          <p className="mt-5 text-xs leading-relaxed text-neutral-500">
-            Sipariş bilgilendirmesi{" "}
-            <span className="text-neutral-300">
-              {order.customer_info.email}
-            </span>{" "}
-            adresine gönderilecek.
-          </p>
-        )}
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500">
+          {order.card_brand && (
+            <span>
+              Kart:{" "}
+              <span className="text-neutral-300">
+                {order.card_brand.toLocaleUpperCase("tr-TR")}
+              </span>
+            </span>
+          )}
+          {order.customer_info?.email && (
+            <span>
+              Sipariş bilgilendirmesi:{" "}
+              <span className="text-neutral-300">
+                {order.customer_info.email}
+              </span>
+            </span>
+          )}
+        </div>
       </section>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">

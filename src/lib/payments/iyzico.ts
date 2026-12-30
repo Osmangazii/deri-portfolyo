@@ -34,6 +34,9 @@ type IyzicoResponse = {
 };
 
 function getConfig(): IyzicoConfig {
+  if (typeof window !== "undefined") {
+    throw new Error("iyzico istemcisi yalnızca sunucu tarafında kullanılabilir.");
+  }
   const apiKey = process.env.IYZICO_API_KEY?.trim() ?? "";
   const secretKey = process.env.IYZICO_SECRET_KEY?.trim() ?? "";
   const baseUrl = (
